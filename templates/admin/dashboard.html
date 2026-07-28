@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}پنل ادمین{% endblock %}
+
+{% block content %}
+<h2>پنل مدیریت</h2>
+
+<div class="stats-grid">
+    <div class="stat-card"><h3>👥 {{ stats.total_users }}</h3><p>کاربران</p></div>
+    <div class="stat-card"><h3>📦 {{ stats.total_orders }}</h3><p>کل سفارشات</p></div>
+    <div class="stat-card"><h3>🟢 {{ stats.active_orders }}</h3><p>سفارشات فعال</p></div>
+    <div class="stat-card"><h3>🎫 {{ stats.open_tickets }}</h3><p>تیکت‌های باز</p></div>
+    <div class="stat-card"><h3>✅ {{ stats.total_tasks }}</h3><p>تسک‌های انجام شده</p></div>
+    <div class="stat-card"><h3>💳 {{ stats.pending_payments }}</h3><p>پرداخت در انتظار</p></div>
+</div>
+
+<div class="action-buttons">
+    <a href="{{ url_for('admin.users') }}" class="btn btn-primary">مدیریت کاربران</a>
+    <a href="{{ url_for('admin.orders') }}" class="btn btn-secondary">مدیریت سفارشات</a>
+    <a href="{{ url_for('admin.payments') }}" class="btn btn-success">مدیریت پرداخت‌ها</a>
+    <a href="{{ url_for('admin.tickets') }}" class="btn btn-warning">مدیریت تیکت‌ها</a>
+    <a href="{{ url_for('admin.settings') }}" class="btn btn-secondary">تنظیمات</a>
+</div>
+{% endblock %}

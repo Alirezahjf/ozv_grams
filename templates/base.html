@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="عضوگیری">
+    <meta name="application-name" content="عضوگیری">
+    <title>{% block title %}پلتفرم عضوگیری{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- Overlay for mobile sidebar -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    {% if current_user.is_authenticated %}
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-brand">
+                <span class="brand-icon">🪙</span>
+                <span class="brand-text">عضوگیری</span>
+            </div>
+            <button class="sidebar-close" id="sidebarClose">✕</button>
+        </div>
+
+        <div class="sidebar-user">
+            <div class="user-avatar">{{ current_user.username[0]|upper }}</div>
+            <div class="user-info">
+                <span class="user-name">{{ current_user.username }}</span>
+                <span class="user-coins">🪙 {{ current_user.coins }} سکه</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('dashboard.index') }}" class="nav-item {% if request.endpoint == 'dashboard.index' %}active{% endif %}">
+                <span class="nav-icon">📊</span>
+                <span>داشبورد</span>
+            </a>
+            <a href="{{ url_for('tasks.available_tasks') }}" class="nav-item {% if request.endpoint and 'tasks' in request.endpoint %}active{% endif %}">
+                <span class="nav-icon">✅</span>
+                <span>تسک‌ها</span>
+            </a>
+            <a href="{{ url_for('orders.my_orders') }}" class="nav-item {% if request.endpoint and 'orders' in request.endpoint %}active{% endif %}">
+                <span class="nav-icon">📦</span>
+                <span>سفارشات</span>
+            </a>
+            <a href="{{ url_for('dashboard.buy_coins') }}" class="nav-item {% if request.endpoint == 'dashboard.buy_coins' %}active{% endif %}">
+                <span class="nav-icon">💳</span>
+                <span>خرید سکه</span>
+            </a>
+            <a href="{{ url_for('dashboard.coins') }}" class="nav-item {% if request.endpoint == 'dashboard.coins' %}active{% endif %}">
+                <span class="nav-icon">💰</span>
+                <span>تراکنش‌ها</span>
+            </a>
+
+            <div class="nav-divider"></div>
+            <span class="nav-label">اتصال اکانت</span>
+
+            <a href="{{ url_for('auth_routes.bale_login') }}" class="nav-item {% if request.endpoint and 'bale' in request.endpoint %}active{% endif %}">
+                <span class="nav-icon">📨</span>
+                <span>اتصال بله</span>
+            </a>
+            <a href="{{ url_for('auth_routes.rubika_login') }}" class="nav-item {% if request.endpoint and 'rubika' in request.endpoint %}active{% endif %}">
+                <span class="nav-icon">📱</span>
+                <span>اتصال روبیکا / روبینو</span>
+            </a>
+
+            <div class="nav-divider"></div>
+
+            <a href="{{ url_for('tickets.my_tickets') }}" class="nav-item {% if request.endpoint and 'tickets' in request.endpoint %}active{% endif %}">
+                <span class="nav-icon">🎫</span>
+                <span>تیکت‌ها</span>
+            </a>
+            <a href="{{ url_for('dashboard.profile') }}" class="nav-item {% if request.endpoint == 'dashboard.profile' %}active{% endif %}">
+                <span class="nav-icon">👤</span>
+                <span>پروفایل</span>
+            </a>
+
+            {% if current_user.is_admin %}
+            <div class="nav-divider"></div>
+            <span class="nav-label">مدیریت</span>
+            <a href="{{ url_for('admin.dashboard') }}" class="nav-item admin-item {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+                <span class="nav-icon">⚙️</span>
+                <span>پنل ادمین</span>
+            </a>
+            <a href="{{ url_for('admin.users') }}" class="nav-item admin-item {% if request.endpoint == 'admin.users' %}active{% endif %}">
+                <span class="nav-icon">👥</span>
+                <span>کاربران</span>
+            </a>
+            <a href="{{ url_for('admin.payments') }}" class="nav-item admin-item {% if request.endpoint == 'admin.payments' %}active{% endif %}">
+                <span class="nav-icon">💳</span>
+                <span>پرداخت‌ها</span>
+            </a>
+            <a href="{{ url_for('admin.orders') }}" class="nav-item admin-item {% if request.endpoint == 'admin.orders' %}active{% endif %}">
+                <span class="nav-icon">📦</span>
+                <span>سفارشات</span>
+            </a>
+            <a href="{{ url_for('admin.tickets') }}" class="nav-item admin-item {% if request.endpoint == 'admin.tickets' %}active{% endif %}">
+                <span class="nav-icon">🎫</span>
+                <span>تیکت‌ها</span>
+            </a>
+            <a href="{{ url_for('admin.settings') }}" class="nav-item admin-item {% if request.endpoint == 'admin.settings' %}active{% endif %}">
+                <span class="nav-icon">🔧</span>
+                <span>تنظیمات</span>
+            </a>
+            {% endif %}
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="{{ url_for('auth_routes.logout') }}" class="nav-item logout-item">
+                <span class="nav-icon">🚪</span>
+                <span>خروج</span>
+            </a>
+        </div>
+    </aside>
+    {% endif %}
+
+    <!-- Main Content -->
+    <div class="main-wrapper {% if current_user.is_authenticated %}has-sidebar{% endif %}">
+
+        <!-- Top Bar -->
+        <header class="topbar">
+            <div class="topbar-right">
+                {% if current_user.is_authenticated %}
+                <button class="hamburger" id="hamburger">
+                    <span></span><span></span><span></span>
+                </button>
+                {% endif %}
+                <a href="{{ url_for('main.index') }}" class="topbar-brand">🪙 عضوگیری</a>
+            </div>
+            <div class="topbar-left">
+                {% if current_user.is_authenticated %}
+                    <span class="topbar-coins">🪙 {{ current_user.coins }}</span>
+                    <span class="topbar-user">{{ current_user.username }}</span>
+                {% else %}
+                    <a href="{{ url_for('auth_routes.login') }}" class="btn btn-sm btn-outline">ورود</a>
+                    <a href="{{ url_for('auth_routes.register') }}" class="btn btn-sm btn-primary">ثبت‌نام</a>
+                {% endif %}
+            </div>
+        </header>
+
+        <!-- Page Content -->
+        <main class="content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="alerts-container">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible">
+                            {{ message }}
+                            <button class="alert-close" onclick="this.parentElement.remove()">✕</button>
+                        </div>
+                    {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>پلتفرم عضوگیری &copy; 2025 | ساخته شده با ❤️</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

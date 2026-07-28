@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}مدیریت کاربران{% endblock %}
+
+{% block content %}
+<h2>مدیریت کاربران</h2>
+
+<table class="table">
+    <tr><th>ID</th><th>نام کاربری</th><th>سکه</th><th>وضعیت</th><th>تاریخ ثبت</th><th>عملیات</th></tr>
+    {% for user in users.items %}
+        <tr>
+            <td>{{ user.id }}</td>
+            <td>{{ user.username }}</td>
+            <td>🪙 {{ user.coins }}</td>
+            <td>{{ "مسدود 🔴" if user.is_banned else "فعال 🟢" }}</td>
+            <td>{{ user.created_at.strftime('%Y-%m-%d') }}</td>
+            <td>
+                <a href="{{ url_for('admin.ban_user', user_id=user.id) }}">
+                    {{ "رفع مسدودیت" if user.is_banned else "مسدود" }}
+                </a> |
+                <a href="{{ url_for('admin.manage_coins', user_id=user.id) }}">سکه</a>
+            </td>
+        </tr>
+    {% endfor %}
+</table>
+
+{% if users.has_prev %}
+    <a href="?page={{ users.prev_num }}">« قبلی</a>
+{% endif %}
+{% if users.has_next %}
+    <a href="?page={{ users.next_num }}">بعدی »</a>
+{% endif %}
+{% endblock %}

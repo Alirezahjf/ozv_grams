@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}تیکت جدید{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2>ثبت تیکت جدید</h2>
+    <form method="POST">
+        {{ form.hidden_tag() }}
+
+        <div class="form-group">
+            {{ form.subject.label }}
+            {{ form.subject(class="form-control", placeholder="موضوع تیکت") }}
+        </div>
+
+        <div class="form-group">
+            {{ form.body.label }}
+            {{ form.body(class="form-control", rows=5, placeholder="متن پیام") }}
+        </div>
+
+        <button type="submit" class="btn btn-primary">ارسال تیکت</button>
+    </form>
+</div>
+{% endblock %}

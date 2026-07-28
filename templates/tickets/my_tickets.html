@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}تیکت‌های من{% endblock %}
+
+{% block content %}
+<h2>تیکت‌های من</h2>
+<a href="{{ url_for('tickets.new_ticket') }}" class="btn btn-primary">تیکت جدید</a>
+
+<table class="table">
+    <tr><th>#</th><th>موضوع</th><th>وضعیت</th><th>تاریخ</th><th>عملیات</th></tr>
+    {% for ticket in tickets %}
+        <tr>
+            <td>{{ ticket.id }}</td>
+            <td>{{ ticket.subject }}</td>
+            <td>
+                {% if ticket.status == 'open' %}باز 🟢
+                {% elif ticket.status == 'answered' %}پاسخ داده شده 🔵
+                {% else %}بسته ⚫{% endif %}
+            </td>
+            <td>{{ ticket.updated_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td><a href="{{ url_for('tickets.ticket_detail', ticket_id=ticket.id) }}">مشاهده</a></td>
+        </tr>
+    {% endfor %}
+</table>
+{% endblock %}

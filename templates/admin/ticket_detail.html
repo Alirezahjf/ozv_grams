@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}تیکت #{{ ticket.id }}{% endblock %}
+
+{% block content %}
+<h2>تیکت #{{ ticket.id }} - {{ ticket.subject }}</h2>
+<p>کاربر: {{ ticket.user.username }} | وضعیت: {{ ticket.status }}</p>
+
+<div class="messages">
+    {% for msg in messages %}
+        <div class="message {{ 'admin-msg' if msg.is_admin else 'user-msg' }}">
+            <strong>{{ "ادمین" if msg.is_admin else msg.sender.username }}</strong>
+            <small>{{ msg.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+            <p>{{ msg.body }}</p>
+        </div>
+    {% endfor %}
+</div>
+
+{% if ticket.status != 'closed' %}
+    <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="form-group">
+            {{ form.body(class="form-control", rows=3, placeholder="پاسخ ادمین...") }}
+        </div>
+        <button type="submit" class="btn btn-primary">ارسال پاسخ</button>
+    </form>
+{% endif %}
+{% endblock %}

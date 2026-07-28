@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}مدیریت تیکت‌ها{% endblock %}
+
+{% block content %}
+<h2>مدیریت تیکت‌ها</h2>
+
+<div class="filter-bar">
+    <a href="?status=open" class="btn btn-sm">باز</a>
+    <a href="?status=answered" class="btn btn-sm">پاسخ داده شده</a>
+    <a href="?status=closed" class="btn btn-sm">بسته</a>
+    <a href="?status=" class="btn btn-sm">همه</a>
+</div>
+
+<table class="table">
+    <tr><th>#</th><th>کاربر</th><th>موضوع</th><th>وضعیت</th><th>تاریخ</th><th>عملیات</th></tr>
+    {% for ticket in tickets.items %}
+        <tr>
+            <td>{{ ticket.id }}</td>
+            <td>{{ ticket.user.username }}</td>
+            <td>{{ ticket.subject }}</td>
+            <td>{{ ticket.status }}</td>
+            <td>{{ ticket.updated_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>
+                <a href="{{ url_for('admin.admin_ticket_detail', ticket_id=ticket.id) }}">مشاهده</a>
+                {% if ticket.status != 'closed' %}
+                    | <a href="{{ url_for('admin.close_ticket', ticket_id=ticket.id) }}">بستن</a>
+                {% endif %}
+            </td>
+        </tr>
+    {% endfor %}
+</table>
+{% endblock %}
