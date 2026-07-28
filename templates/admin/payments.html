@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}مدیریت پرداخت‌ها{% endblock %}
+
+{% block content %}
+<h2>مدیریت پرداخت‌ها</h2>
+
+<div class="filter-bar">
+    <a href="?status=pending" class="btn btn-sm">در انتظار</a>
+    <a href="?status=approved" class="btn btn-sm">تایید شده</a>
+    <a href="?status=rejected" class="btn btn-sm">رد شده</a>
+    <a href="?status=" class="btn btn-sm">همه</a>
+</div>
+
+<table class="table">
+    <tr>
+        <th>#</th><th>کاربر</th><th>تعداد سکه</th><th>مبلغ</th>
+        <th>کد پیگیری</th><th>۴ رقم آخر</th><th>وضعیت</th><th>تاریخ</th><th>عملیات</th>
+    </tr>
+    {% for p in payments %}
+        <tr>
+            <td>{{ p.id }}</td>
+            <td>{{ p.user.username }}</td>
+            <td>🪙 {{ p.amount_coins }}</td>
+            <td>{{ "{:,}".format(p.amount_toman) }} تومان</td>
+            <td dir="ltr">{{ p.tracking_code }}</td>
+            <td dir="ltr">{{ p.card_last_digits or '-' }}</td>
+            <td>{{ p.status_display }}</td>
+            <td>{{ p.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>
+                {% if p.status == 'pending' %}
+                    <a href="{{ url_for('admin.approve_payment', payment_id=p.id) }}"
+                       class="btn btn-sm btn-success"
+                       onclick="return confirm('تایید پرداخت؟')">تایید</a>
+                    <a href="{{ url_for('admin.reject_payment', payment_id=p.id) }}"
+                       class="btn btn-sm btn-danger"
+                       onclick="return confirm('رد پرداخت؟')">رد</a>
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+        </tr>
+    {% endfor %}
+</table>
+
+{% if not payments %}
+    <p>درخواستی وجود ندارد.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}سفارش جدید{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2>📦 ثبت سفارش جدید</h2>
+    <p>موجودی شما: 🪙 {{ current_user.coins }}</p>
+    <p class="info-text">هزینه: هر {{ 'فالوور' if selected_platform == 'rubino' else 'عضو' }} = {{ cost_per_member }} سکه</p>
+
+    {% if current_user.coins < cost_per_member %}
+        <div class="alert alert-warning">
+            سکه کافی ندارید!
+            <a href="{{ url_for('tasks.available_tasks') }}">انجام تسک</a> |
+            <a href="{{ url_for('dashboard.buy_coins') }}">خرید سکه</a>
+        </div>
+    {% endif %}
+
+    <form method="POST" id="orderForm">
+        {{ form.hidden_tag() }}
+
+        <div class="form-group">
+            {{ form.platform.label }}
+            {{ form.platform(class="form-control", id="platformSelect") }}
+        </div>
+
+        <!-- بخش بله و روبیکا -->
+        <div id="section-default" class="platform-fields">
+            <div class="form-group">
+                <label for="target_link">لینک/آیدی گروه یا کانال</label>
+                {{ form.target_link(class="form-control", placeholder="@username یا لینک گروه/کانال", dir="ltr", id="target_link") }}
+                {% for error in form.target_link.errors %}
+                    <span class="error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="target_title">عنوان نمایشی</label>
+                {{ form.target_title(class="form-control", placeholder="مثلاً: کانال آموزش پایتون", id="target_title") }}
+                {% for error in form.target_title.errors %}
+                    <span class="error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="target_description">توضیحات (دیسکریپشن)</label>
+                {{ form.target_description(class="form-control", rows=3, placeholder="توضیح کوتاه درباره گروه/کانال...", id="target_description") }}
+                {% for error in form.target_description.errors %}
+                    <span class="error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label id="membersLabel">تعداد عضو درخواستی</label>
+                {{ form.total_members(class="form-control", placeholder="مثلاً 100", id="total_members") }}
+                {% for error in form.total_members.errors %}
+                    <span class="error">{{ error }}</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="cost-preview">
+            هزینه تقریبی: <strong id="totalCost">0</strong> سکه
+        </div>
+
+        <button type="submit" class="btn btn-success btn-block">ثبت سفارش</button>
+    </form>
+</div>
+
+<!-- راهنمای پلتفرم -->
+<div class="form-container" style="margin-top: 16px;">
+    <div id="guide-bale" class="platform-guide">
+        <h4>📨 راهنمای بله</h4>
+        <ul>
+            <li>لینک گروه/کانال عمومی: <code dir="ltr">@username</code></li>
+            <li>لینک دعوت خصوصی: <code dir="ltr">https://ble.ir/join/...</code></li>
+            <li>کاربران با عضو شدن در گروه/کانال شما سکه دریافت می‌کنند</li>
+        </ul>
+    </div>
+    <div id="guide-rubika" class="platform-guide" style="display:none;">
+        <h4>📱 راهنمای روبیکا</h4>
+        <ul>
+            <li>یوزرنیم کانال/گروه: <code dir="ltr">@username</code></li>
+            <li>لینک دعوت: <code dir="ltr">https://rubika.ir/joing/...</code> یا <code dir="ltr">joinc/...</code></li>
+            <li>کاربران با عضو شدن در گروه/کانال شما سکه دریافت می‌کنند</li>
+        </ul>
+    </div>
+    <div id="guide-rubino" class="platform-guide" style="display:none;">
+        <h4>📸 راهنمای روبینو</h4>
+        <ul>
+            <li>یوزرنیم پروفایل خود را وارد کنید: <code dir="ltr">@username</code></li>
+            <li>کاربران با فالو کردن پروفایل شما سکه دریافت می‌کنند</li>
+            <li>توضیحات پروفایل خودکار از روبینو دریافت می‌شود</li>
+        </ul>
+    </div>
+</div>
+
+<script>
+    const costPerMember = {{ cost_per_member }};
+    const membersInput = document.getElementById('total_members');
+    const costDisplay = document.getElementById('totalCost');
+    const platformSelect = document.getElementById('platformSelect');
+    const membersLabel = document.getElementById('membersLabel');
+    const targetLinkInput = document.getElementById('target_link');
+    const targetTitleInput = document.getElementById('target_title');
+    const targetDescInput = document.getElementById('target_description');
+
+    // راهنماها
+    const guideBale = document.getElementById('guide-bale');
+    const guideRubika = document.getElementById('guide-rubika');
+    const guideRubino = document.getElementById('guide-rubino');
+
+    function updateForm() {
+        const platform = platformSelect.value;
+        const isRubino = platform === 'rubino';
+
+        // تغییر لیبل‌ها
+        if (isRubino) {
+            membersLabel.textContent = 'تعداد فالوور درخواستی';
+            targetLinkInput.placeholder = '@username پروفایل روبینو';
+            targetTitleInput.placeholder = 'مثلاً: پیج آموزش طراحی';
+            targetDescInput.placeholder = 'توضیحات پروفایل (خودکار از روبینو دریافت می‌شود)';
+
+            // لیبل فیلدها
+            targetLinkInput.parentElement.querySelector('label').textContent = 'یوزرنیم پروفایل روبینو';
+            targetTitleInput.parentElement.querySelector('label').textContent = 'نام نمایشی پروفایل';
+            targetDescInput.parentElement.querySelector('label').textContent = 'توضیحات پروفایل';
+        } else if (platform === 'rubika') {
+            membersLabel.textContent = 'تعداد عضو درخواستی';
+            targetLinkInput.placeholder = '@username یا لینک دعوت روبیکا';
+            targetTitleInput.placeholder = 'مثلاً: کانال خبری';
+            targetDescInput.placeholder = 'توضیح کوتاه درباره گروه/کانال...';
+
+            targetLinkInput.parentElement.querySelector('label').textContent = 'لینک/آیدی گروه یا کانال';
+            targetTitleInput.parentElement.querySelector('label').textContent = 'عنوان نمایشی';
+            targetDescInput.parentElement.querySelector('label').textContent = 'توضیحات (دیسکریپشن)';
+        } else {
+            membersLabel.textContent = 'تعداد عضو درخواستی';
+            targetLinkInput.placeholder = '@username یا لینک گروه/کانال';
+            targetTitleInput.placeholder = 'مثلاً: کانال آموزش پایتون';
+            targetDescInput.placeholder = 'توضیح کوتاه درباره گروه/کانال...';
+
+            targetLinkInput.parentElement.querySelector('label').textContent = 'لینک/آیدی گروه یا کانال';
+            targetTitleInput.parentElement.querySelector('label').textContent = 'عنوان نمایشی';
+            targetDescInput.parentElement.querySelector('label').textContent = 'توضیحات (دیسکریپشن)';
+        }
+
+        // راهنما
+        guideBale.style.display = platform === 'bale' ? 'block' : 'none';
+        guideRubika.style.display = platform === 'rubika' ? 'block' : 'none';
+        guideRubino.style.display = platform === 'rubino' ? 'block' : 'none';
+    }
+
+    // محاسبه هزینه
+    if (membersInput) {
+        membersInput.addEventListener('input', function() {
+            const val = parseInt(this.value) || 0;
+            costDisplay.textContent = (val * costPerMember).toLocaleString('fa');
+        });
+    }
+
+    // تغییر پلتفرم
+    if (platformSelect) {
+        platformSelect.addEventListener('change', updateForm);
+        updateForm(); // اجرای اولیه
+    }
+</script>
+{% endblock %}
