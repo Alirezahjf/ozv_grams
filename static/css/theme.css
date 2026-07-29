@@ -1,0 +1,142 @@
+/* ============================================================
+   THEME ENHANCEMENTS — دارک‌مود، شیشه‌ای‌سازی و فرم‌های inline
+   ============================================================ */
+
+/* ---------- دارک‌مود ---------- */
+[data-theme="dark"] {
+    --bg-primary: #0b0d12;
+    --bg-card: #14181f;
+    --bg-elevated: #1b2029;
+    --bg-dark: #0b0d12;
+
+    --text-primary: #e7ecf3;
+    --text-secondary: #98a2b3;
+    --text-link: #6ea8ff;
+
+    --border: #2a323d;
+    --border-light: #1f2630;
+    --separator: #1f2630;
+
+    --success-light: #10291a;
+    --danger-light: #2c1418;
+    --warning-light: #2c2410;
+    --info-light: #0e2233;
+
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
+    --shadow: 0 4px 16px rgba(0,0,0,0.4);
+    --shadow-md: 0 6px 20px rgba(0,0,0,0.45);
+    --shadow-lg: 0 12px 40px rgba(0,0,0,0.55);
+    --shadow-card: 0 2px 8px rgba(0,0,0,0.45);
+}
+
+body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    transition: background 0.3s ease, color 0.3s ease;
+}
+
+/* پس‌زمینه‌ی گرادیانی ظریف */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+        radial-gradient(1000px 500px at 100% -10%, rgba(131,58,180,0.10), transparent 60%),
+        radial-gradient(900px 500px at -10% 110%, rgba(64,93,230,0.10), transparent 60%);
+    pointer-events: none;
+}
+
+/* ---------- افکت شیشه‌ای برای نوارها ---------- */
+.sidebar {
+    background: color-mix(in srgb, var(--bg-card) 82%, transparent);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border-inline-start: 1px solid var(--border-light);
+}
+
+.topbar {
+    background: color-mix(in srgb, var(--bg-card) 80%, transparent);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border-bottom: 1px solid var(--border-light);
+}
+
+/* ---------- فرم‌های inline (دکمه‌های POST) ---------- */
+.inline-form {
+    display: inline-block;
+    margin: 0;
+}
+
+.inline-form .btn {
+    margin: 0;
+}
+
+.task-do-form {
+    width: 100%;
+    margin: 0;
+}
+
+.task-do-form .btn-block {
+    width: 100%;
+}
+
+.logout-form {
+    margin: 0;
+}
+
+.logout-form .nav-item {
+    width: 100%;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font: inherit;
+    text-align: inherit;
+    color: inherit;
+}
+
+/* ---------- دکمه‌ی تغییر پوسته ---------- */
+.theme-toggle {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    font-size: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+}
+
+.theme-toggle:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow);
+}
+
+/* ---------- کارت‌ها کمی مدرن‌تر ---------- */
+.card, .task-card, .order-info, .form-container, .auto-task-container {
+    border: 1px solid var(--border-light);
+}
+
+.btn-primary {
+    background: var(--ig-gradient-2);
+    background-size: 180% 180%;
+    transition: background-position 0.4s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.btn-primary:hover {
+    background-position: 100% 50%;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(131,58,180,0.35);
+}
+
+/* جداول در دارک‌مود */
+.table {
+    border-color: var(--border-light);
+}
+.table th, .table td {
+    border-color: var(--border-light);
+}

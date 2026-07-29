@@ -14,10 +14,13 @@
             <td>{{ "مسدود 🔴" if user.is_banned else "فعال 🟢" }}</td>
             <td>{{ user.created_at.strftime('%Y-%m-%d') }}</td>
             <td>
-                <a href="{{ url_for('admin.ban_user', user_id=user.id) }}">
-                    {{ "رفع مسدودیت" if user.is_banned else "مسدود" }}
-                </a> |
-                <a href="{{ url_for('admin.manage_coins', user_id=user.id) }}">سکه</a>
+                <form method="POST" action="{{ url_for('admin.ban_user', user_id=user.id) }}" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm">
+                        {{ "رفع مسدودیت" if user.is_banned else "مسدود" }}
+                    </button>
+                </form>
+                <a href="{{ url_for('admin.manage_coins', user_id=user.id) }}" class="btn btn-sm btn-outline">سکه</a>
             </td>
         </tr>
     {% endfor %}

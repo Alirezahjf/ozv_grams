@@ -12,3 +12,11 @@ protobuf==6.31.1
 python-dotenv==1.1.0
 bleach==6.2.0
 itsdangerous==2.2.0
+
+# رمزنگاری داده‌های حساس در حالت استراحت
+cryptography==44.0.0
+
+# کلاینت‌های پیام‌رسان
+Telethon==1.37.0        # تلگرام (MTProto)
+pyrubi==2.0.9           # روبیکا
+rubinobot==1.0.7        # روبینو

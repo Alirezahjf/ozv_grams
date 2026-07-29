@@ -74,7 +74,7 @@ def order_detail(order_id):
     return render_template("orders/order_detail.html", order=order)
 
 
-@orders_bp.route("/<int:order_id>/pause")
+@orders_bp.route("/<int:order_id>/pause", methods=["POST"])
 @login_required
 @not_banned
 def pause_order(order_id):
@@ -87,7 +87,7 @@ def pause_order(order_id):
     return redirect(url_for("orders.order_detail", order_id=order.id))
 
 
-@orders_bp.route("/<int:order_id>/resume")
+@orders_bp.route("/<int:order_id>/resume", methods=["POST"])
 @login_required
 @not_banned
 def resume_order(order_id):
@@ -100,7 +100,7 @@ def resume_order(order_id):
     return redirect(url_for("orders.order_detail", order_id=order.id))
 
 
-@orders_bp.route("/<int:order_id>/cancel")
+@orders_bp.route("/<int:order_id>/cancel", methods=["POST"])
 @login_required
 @not_banned
 def cancel_order(order_id):

@@ -57,6 +57,7 @@
                 {% if name == 'bale' %}📨
                 {% elif name == 'rubika' %}📱
                 {% elif name == 'rubino' %}📸
+                {% elif name == 'telegram' %}✈️
                 {% endif %} {{ info.display_name }}
             </h3>
 
@@ -180,7 +181,7 @@ function refreshTasks() {
 
                 let html = '';
                 for (const task of info.tasks) {
-                    const icon = name === 'rubino' ? '📸' : '📢';
+                    const icon = name === 'rubino' ? '📸' : (name === 'telegram' ? '✈️' : '📢');
                     const actionText = name === 'rubino' ? 'فالو کن' : 'عضو شو';
                     const actionIcon = name === 'rubino' ? '➕' : '✅';
 
@@ -202,11 +203,13 @@ function refreshTasks() {
                             </div>
                         </div>
                         <div class="task-card-footer">
-                            <a href="${DO_TASK_BASE}/${task.id}"
-                               class="btn btn-primary btn-block"
-                               onclick="return confirm('انجام بدم؟')">
-                                ${actionIcon} ${actionText} و ${task.coins} سکه بگیر
-                            </a>
+                            <form method="POST" action="${DO_TASK_BASE}/${task.id}"
+                                  class="task-do-form" onsubmit="return confirm('انجام بدم؟')">
+                                <input type="hidden" name="csrf_token" value="${CSRF_TOKEN}">
+                                <button type="submit" class="btn btn-primary btn-block">
+                                    ${actionIcon} ${actionText} و ${task.coins} سکه بگیر
+                                </button>
+                            </form>
                         </div>
                     </div>`;
                 }

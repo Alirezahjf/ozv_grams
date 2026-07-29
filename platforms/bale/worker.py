@@ -1,6 +1,7 @@
 import re
 import json
 import asyncio
+import os
 import uuid
 from typing import Optional
 
@@ -18,17 +19,29 @@ class BaleWorker:
         2: 5,   # supergroup
     }
 
+    @staticmethod
+    def _credentials():
+        """کلید API بله فقط از محیط/تنظیمات خوانده می‌شود، نه از کد."""
+        try:
+            from flask import current_app
+            return current_app.config["BALE_APP_ID"], current_app.config["BALE_API_KEY"]
+        except (RuntimeError, KeyError):
+            return int(os.environ.get("BALE_APP_ID", 4)), os.environ.get("BALE_API_KEY", "")
+
     async def send_code(self, phone_number: str) -> dict:
         phone_number = phone_number.replace("+", "").replace(" ", "")
         if phone_number.startswith("0"):
             phone_number = "98" + phone_number[1:]
 
         device_hash = str(uuid.uuid4())
+        app_id, api_key = self._credentials()
+        if not api_key:
+            raise ValueError("کلید API بله تنظیم نشده است (BALE_API_KEY).")
 
         start_phone = request_pb2.StartPhoneAuth(
             phone_number=int(phone_number),
-            app_id=4,
-            api_key="C28D46DC4C3A7A26564BFCC48B929086A95C93C98E789A19847BEE8627DE4E7D",
+            app_id=app_id,
+            api_key=api_key,
             device_hash=device_hash,
             device_title="Chrome_137.0.0.0, Windows",
             send_code_type=1

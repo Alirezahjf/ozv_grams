@@ -1,4 +1,4 @@
-﻿# Python
+# Python
 __pycache__/
 *.py[cod]
 *.class
@@ -24,6 +24,9 @@ instance/
 # Sensitive files
 *.json
 +*.json
+.env
+.env.*
+!.env.example
 
 # IDE
 .vscode/

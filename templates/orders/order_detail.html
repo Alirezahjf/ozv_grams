@@ -18,13 +18,27 @@
     </div>
 </div>
 
+<div class="action-buttons">
 {% if order.status == 'active' %}
-    <a href="{{ url_for('orders.pause_order', order_id=order.id) }}" class="btn btn-warning">توقف</a>
-    <a href="{{ url_for('orders.cancel_order', order_id=order.id) }}" class="btn btn-danger"
-       onclick="return confirm('آیا مطمئنید؟')">لغو</a>
+    <form method="POST" action="{{ url_for('orders.pause_order', order_id=order.id) }}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-warning">توقف</button>
+    </form>
+    <form method="POST" action="{{ url_for('orders.cancel_order', order_id=order.id) }}"
+          class="inline-form" onsubmit="return confirm('آیا مطمئنید؟ سکه‌های باقیمانده برگشت داده می‌شود.')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-danger">لغو</button>
+    </form>
 {% elif order.status == 'paused' %}
-    <a href="{{ url_for('orders.resume_order', order_id=order.id) }}" class="btn btn-primary">فعال‌سازی</a>
-    <a href="{{ url_for('orders.cancel_order', order_id=order.id) }}" class="btn btn-danger"
-       onclick="return confirm('آیا مطمئنید؟')">لغو</a>
+    <form method="POST" action="{{ url_for('orders.resume_order', order_id=order.id) }}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-primary">فعال‌سازی</button>
+    </form>
+    <form method="POST" action="{{ url_for('orders.cancel_order', order_id=order.id) }}"
+          class="inline-form" onsubmit="return confirm('آیا مطمئنید؟ سکه‌های باقیمانده برگشت داده می‌شود.')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-danger">لغو</button>
+    </form>
 {% endif %}
+</div>
 {% endblock %}
