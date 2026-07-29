@@ -58,20 +58,80 @@ def create_app(config_class=None):
         from core import models  # noqa
         db.create_all()
         _create_admin_if_not_exists(app)
+        _load_settings_into_config(app)
 
-    # ثبت پلتفرم‌ها
-    from platforms.manager import PlatformManager
-    app.platform_manager = PlatformManager()
+    # ثبت پلتفرم‌ها — اگر وابستگیِ یک پلتفرم نصب نباشد، بقیه بدون خطا فعال می‌مانند.
+    _register_platforms(app)
 
-    from platforms.bale import BalePlatform
-    from platforms.rubika import RubikaPlatform
-    from platforms.rubino import RubinoPlatform
-
-    app.platform_manager.register(BalePlatform())
-    app.platform_manager.register(RubikaPlatform())
-    app.platform_manager.register(RubinoPlatform())
+    _register_security_middleware(app)
 
     return app
+
+
+def _register_platforms(app):
+    import importlib
+    from platforms.manager import PlatformManager
+
+    app.platform_manager = PlatformManager()
+    candidates = [
+        ("platforms.bale", "BalePlatform"),
+        ("platforms.rubika", "RubikaPlatform"),
+        ("platforms.rubino", "RubinoPlatform"),
+        ("platforms.telegram", "TelegramPlatform"),
+    ]
+    for module_name, class_name in candidates:
+        try:
+            module = importlib.import_module(module_name)
+            platform_cls = getattr(module, class_name)
+            app.platform_manager.register(platform_cls())
+        except Exception as exc:  # وابستگی نصب نیست یا خطای بارگذاری
+            app.logger.warning("پلتفرم %s ثبت نشد: %s", module_name, exc)
+
+
+def _register_security_middleware(app):
+    """هدرهای امنیتی و مسیر سلامت."""
+
+    @app.after_request
+    def _set_security_headers(resp):
+        resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+        resp.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+        resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        resp.headers.setdefault("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
+        resp.headers.setdefault(
+            "Content-Security-Policy",
+            "default-src 'self'; img-src 'self' data:; "
+            "style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; "
+            "frame-ancestors 'self'",
+        )
+        if app.config.get("SESSION_COOKIE_SECURE"):
+            resp.headers.setdefault(
+                "Strict-Transport-Security",
+                "max-age=63072000; includeSubDomains",
+            )
+        return resp
+
+    @app.route("/healthz")
+    def healthz():
+        return {"status": "ok"}
+
+
+def _load_settings_into_config(app):
+    """تنظیمات ماندگارِ ادمین را از DB در config بارگذاری می‌کند."""
+    from core.models import Setting
+
+    int_keys = ["COINS_PER_JOIN", "COINS_PER_ORDER_MEMBER", "COIN_PRICE_TOMAN"]
+    str_keys = ["CARD_NUMBER", "CARD_HOLDER"]
+    for key in int_keys:
+        value = Setting.get(key)
+        if value is not None:
+            try:
+                app.config[key] = int(value)
+            except (TypeError, ValueError):
+                pass
+    for key in str_keys:
+        value = Setting.get(key)
+        if value is not None:
+            app.config[key] = value
 
 
 def _create_admin_if_not_exists(app):

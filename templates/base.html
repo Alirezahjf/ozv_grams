@@ -11,6 +11,17 @@
     <meta name="application-name" content="عضوگیری">
     <title>{% block title %}پلتفرم عضوگیری{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    <script>
+        // اعمال پوسته پیش از رندر برای جلوگیری از پرش رنگ
+        (function () {
+            try {
+                var t = localStorage.getItem('theme');
+                if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', t);
+            } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
+        })();
+    </script>
 </head>
 <body>
 
@@ -69,6 +80,10 @@
                 <span class="nav-icon">📱</span>
                 <span>اتصال روبیکا / روبینو</span>
             </a>
+            <a href="{{ url_for('auth_routes.telegram_login') }}" class="nav-item {% if request.endpoint and 'telegram' in request.endpoint %}active{% endif %}">
+                <span class="nav-icon">✈️</span>
+                <span>اتصال تلگرام</span>
+            </a>
 
             <div class="nav-divider"></div>
 
@@ -112,10 +127,13 @@
         </nav>
 
         <div class="sidebar-footer">
-            <a href="{{ url_for('auth_routes.logout') }}" class="nav-item logout-item">
-                <span class="nav-icon">🚪</span>
-                <span>خروج</span>
-            </a>
+            <form method="POST" action="{{ url_for('auth_routes.logout') }}" class="logout-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="nav-item logout-item">
+                    <span class="nav-icon">🚪</span>
+                    <span>خروج</span>
+                </button>
+            </form>
         </div>
     </aside>
     {% endif %}
@@ -134,6 +152,7 @@
                 <a href="{{ url_for('main.index') }}" class="topbar-brand">🪙 عضوگیری</a>
             </div>
             <div class="topbar-left">
+                <button class="theme-toggle" id="themeToggle" title="تغییر پوسته" aria-label="تغییر پوسته">🌙</button>
                 {% if current_user.is_authenticated %}
                     <span class="topbar-coins">🪙 {{ current_user.coins }}</span>
                     <span class="topbar-user">{{ current_user.username }}</span>

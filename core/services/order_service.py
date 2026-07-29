@@ -14,11 +14,6 @@ class OrderService:
         reward_per_join = current_app.config["COINS_PER_JOIN"]
         coin_cost = total_members * cost_per_member
 
-        if user.coins < coin_cost:
-            raise ValueError(
-                f"سکه کافی نیست. نیاز: {coin_cost} | موجودی: {user.coins}"
-            )
-
         order = Order(
             user_id=user.id,
             platform=platform,
@@ -33,9 +28,12 @@ class OrderService:
         db.session.add(order)
         db.session.flush()
 
-        CoinService.spend_coins(user, coin_cost, "order_spend", order.id)
-
-        db.session.commit()
+        # کسر atomic سکه؛ اگر موجودی کافی نباشد کل تراکنش rollback می‌شود.
+        if not CoinService.spend_coins(user, coin_cost, "order_spend", order.id):
+            db.session.rollback()
+            raise ValueError(
+                f"سکه کافی نیست. نیاز: {coin_cost} | موجودی: {user.coins}"
+            )
         return order
 
     @staticmethod

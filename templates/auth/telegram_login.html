@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}اتصال اکانت تلگرام{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2>✈️ اتصال اکانت تلگرام</h2>
+    <p>شماره موبایل متصل به اکانت تلگرام خود را وارد کنید</p>
+    <form method="POST">
+        {{ form.hidden_tag() }}
+
+        <div class="form-group">
+            {{ form.phone_number.label }}
+            {{ form.phone_number(class="form-control", placeholder="+989xxxxxxxxx", dir="ltr") }}
+            {% for error in form.phone_number.errors %}
+                <span class="error">{{ error }}</span>
+            {% endfor %}
+        </div>
+
+        <button type="submit" class="btn btn-primary">ارسال کد</button>
+    </form>
+</div>
+{% endblock %}

@@ -43,7 +43,7 @@ def available_tasks():
                            auto_setting=auto_setting)
 
 
-@tasks_bp.route("/do/<int:order_id>")
+@tasks_bp.route("/do/<int:order_id>", methods=["POST"])
 @login_required
 @not_banned
 def do_task(order_id):

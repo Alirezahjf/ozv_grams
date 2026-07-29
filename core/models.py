@@ -1,9 +1,32 @@
 from datetime import datetime, timezone
 
+import sqlalchemy as sa
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
 
 from core import db, login_manager
+from core.utils import encrypt_value, decrypt_value
+
+
+class EncryptedText(sa.TypeDecorator):
+    """ذخیره‌سازی شفافِ رمزنگاری‌شده برای داده‌های حساس (سشن پیام‌رسان‌ها)."""
+
+    impl = sa.Text
+    cache_ok = True
+
+    def process_bind_param(self, value, dialect):
+        if value is None:
+            return None
+        return encrypt_value(value)
+
+    def process_result_value(self, value, dialect):
+        if value is None:
+            return None
+        try:
+            return decrypt_value(value)
+        except Exception:
+            # سازگاری با داده‌ی قدیمیِ رمزنگاری‌نشده
+            return value
 
 
 class User(UserMixin, db.Model):
@@ -48,7 +71,7 @@ class PlatformAccount(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
     platform = db.Column(db.String(30), nullable=False, index=True)
     phone_number = db.Column(db.String(30), nullable=False)
-    session_data = db.Column(db.Text, nullable=True)
+    session_data = db.Column(EncryptedText, nullable=True)
     is_active = db.Column(db.Boolean, default=True)
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
 
@@ -182,6 +205,36 @@ class AutoTaskSetting(db.Model):
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
 
     user = db.relationship("User", backref=db.backref("auto_task", uselist=False))
+
+
+class Setting(db.Model):
+    """تنظیمات پویای سامانه که توسط ادمین تغییر می‌کند و در DB ماندگار است."""
+    __tablename__ = "settings"
+
+    key = db.Column(db.String(100), primary_key=True)
+    value = db.Column(db.String(255), nullable=False)
+
+    @staticmethod
+    def get(key: str, default=None):
+        row = db.session.get(Setting, key)
+        return row.value if row else default
+
+    @staticmethod
+    def get_int(key: str, default: int) -> int:
+        try:
+            return int(Setting.get(key, default))
+        except (TypeError, ValueError):
+            return default
+
+    @staticmethod
+    def set(key: str, value) -> None:
+        row = db.session.get(Setting, key)
+        if row:
+            row.value = str(value)
+        else:
+            db.session.add(Setting(key=key, value=str(value)))
+        db.session.commit()
+
 
 @login_manager.user_loader
 def load_user(user_id):

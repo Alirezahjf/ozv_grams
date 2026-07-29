@@ -1,4 +1,22 @@
 document.addEventListener('DOMContentLoaded', function() {
+    // ---------- تغییر پوسته (روشن/تاریک) ----------
+    const themeToggle = document.getElementById('themeToggle');
+    function applyThemeIcon() {
+        if (!themeToggle) return;
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        themeToggle.textContent = isDark ? '☀️' : '🌙';
+    }
+    if (themeToggle) {
+        applyThemeIcon();
+        themeToggle.addEventListener('click', function() {
+            const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+            const next = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            try { localStorage.setItem('theme', next); } catch (e) {}
+            applyThemeIcon();
+        });
+    }
+
     const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('sidebarOverlay');
     const hamburger = document.getElementById('hamburger');

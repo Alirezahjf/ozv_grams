@@ -1,43 +1,69 @@
+"""سرویس سکه — همه‌ی تغییرات موجودی به‌صورت atomic (check-and-set) انجام می‌شود."""
+from sqlalchemy import select, update
+
 from core import db
-from core.models import User, CoinTransaction
+from core.models import CoinTransaction, User
 
 
 class CoinService:
+
+    @staticmethod
+    def _current_balance(user_id: int) -> int:
+        return db.session.execute(
+            select(User.coins).where(User.id == user_id)
+        ).scalar_one()
 
     @staticmethod
     def add_coins(user: User, amount: int, reason: str, reference_id: int = None) -> bool:
         if amount <= 0:
             return False
 
-        user.coins += amount
+        # atomic: UPDATE users SET coins = coins + amount WHERE id = ...
+        db.session.execute(
+            update(User)
+            .where(User.id == user.id)
+            .values(coins=User.coins + amount)
+        )
+        balance = CoinService._current_balance(user.id)
 
-        tx = CoinTransaction(
+        db.session.add(CoinTransaction(
             user_id=user.id,
             amount=amount,
-            balance_after=user.coins,
+            balance_after=balance,
             reason=reason,
-            reference_id=reference_id
-        )
-        db.session.add(tx)
+            reference_id=reference_id,
+        ))
         db.session.commit()
+        user.coins = balance  # همگام‌سازی شیء در حافظه
         return True
 
     @staticmethod
     def spend_coins(user: User, amount: int, reason: str, reference_id: int = None) -> bool:
-        if amount <= 0 or user.coins < amount:
+        if amount <= 0:
             return False
 
-        user.coins -= amount
+        # atomic check-and-set: فقط اگر موجودی کافی باشد کسر می‌شود.
+        # شرط coins >= amount در WHERE جلوی Double-Spend در دسترسی هم‌زمان را می‌گیرد.
+        result = db.session.execute(
+            update(User)
+            .where(User.id == user.id)
+            .where(User.coins >= amount)
+            .values(coins=User.coins - amount)
+        )
+        if result.rowcount == 0:
+            db.session.rollback()
+            return False
 
-        tx = CoinTransaction(
+        balance = CoinService._current_balance(user.id)
+        db.session.add(CoinTransaction(
             user_id=user.id,
             amount=-amount,
-            balance_after=user.coins,
+            balance_after=balance,
             reason=reason,
-            reference_id=reference_id
-        )
-        db.session.add(tx)
+            reference_id=reference_id,
+        ))
         db.session.commit()
+        user.coins = balance
         return True
 
     @staticmethod

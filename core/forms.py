@@ -139,6 +139,20 @@ class RubikaCodeForm(SanitizedMixin, FlaskForm):
     ])
 
 
+class TelegramLoginForm(SanitizedMixin, FlaskForm):
+    phone_number = StringField("شماره موبایل", validators=[
+        DataRequired("شماره موبایل الزامی است."),
+        Length(min=10, max=15)
+    ])
+
+
+class TelegramCodeForm(SanitizedMixin, FlaskForm):
+    code = StringField("کد تایید", validators=[
+        DataRequired("کد تایید الزامی است."),
+        Length(min=4, max=10)
+    ])
+
+
 class RubinoOrderForm(SanitizedMixin, FlaskForm):
     """فرم سفارش مخصوص روبینو (فالوور)"""
     target_link = StringField("یوزرنیم پروفایل", validators=[

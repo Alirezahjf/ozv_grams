@@ -21,9 +21,13 @@
             <td>{{ ticket.status }}</td>
             <td>{{ ticket.updated_at.strftime('%Y-%m-%d %H:%M') }}</td>
             <td>
-                <a href="{{ url_for('admin.admin_ticket_detail', ticket_id=ticket.id) }}">مشاهده</a>
+                <a href="{{ url_for('admin.admin_ticket_detail', ticket_id=ticket.id) }}" class="btn btn-sm btn-outline">مشاهده</a>
                 {% if ticket.status != 'closed' %}
-                    | <a href="{{ url_for('admin.close_ticket', ticket_id=ticket.id) }}">بستن</a>
+                    <form method="POST" action="{{ url_for('admin.close_ticket', ticket_id=ticket.id) }}"
+                          class="inline-form" onsubmit="return confirm('بستن تیکت؟')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm">بستن</button>
+                    </form>
                 {% endif %}
             </td>
         </tr>

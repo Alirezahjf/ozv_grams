@@ -23,8 +23,11 @@
             <td>{{ order.status }}</td>
             <td>
                 {% if order.status == 'active' %}
-                    <a href="{{ url_for('admin.admin_cancel_order', order_id=order.id) }}"
-                       onclick="return confirm('لغو سفارش؟')">لغو</a>
+                    <form method="POST" action="{{ url_for('admin.admin_cancel_order', order_id=order.id) }}"
+                          class="inline-form" onsubmit="return confirm('لغو سفارش؟')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-danger">لغو</button>
+                    </form>
                 {% endif %}
             </td>
         </tr>

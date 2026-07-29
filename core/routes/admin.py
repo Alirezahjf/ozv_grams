@@ -1,8 +1,9 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request, current_app
+from flask_login import current_user
 
 from core import db
 from core.auth import admin_required
-from core.models import User, Order, Ticket, TaskLog, PaymentRequest
+from core.models import User, Order, Ticket, TaskLog, PaymentRequest, Setting
 from core.forms import AdminCoinForm, TicketReplyForm, AdminSettingsForm
 from core.services.coin_service import CoinService
 from core.services.ticket_service import TicketService
@@ -36,7 +37,7 @@ def users():
     return render_template("admin/users.html", users=users_list)
 
 
-@admin_bp.route("/users/<int:user_id>/ban")
+@admin_bp.route("/users/<int:user_id>/ban", methods=["POST"])
 @admin_required
 def ban_user(user_id):
     user = User.query.get_or_404(user_id)
@@ -89,7 +90,7 @@ def orders():
     return render_template("admin/orders.html", orders=orders_list, status_filter=status_filter)
 
 
-@admin_bp.route("/orders/<int:order_id>/cancel")
+@admin_bp.route("/orders/<int:order_id>/cancel", methods=["POST"])
 @admin_required
 def admin_cancel_order(order_id):
     order = Order.query.get_or_404(order_id)
@@ -110,7 +111,7 @@ def payments():
     return render_template("admin/payments.html", payments=payments_list, status_filter=status_filter)
 
 
-@admin_bp.route("/payments/<int:payment_id>/approve")
+@admin_bp.route("/payments/<int:payment_id>/approve", methods=["POST"])
 @admin_required
 def approve_payment(payment_id):
     payment = PaymentRequest.query.get_or_404(payment_id)
@@ -122,7 +123,7 @@ def approve_payment(payment_id):
     return redirect(url_for("admin.payments"))
 
 
-@admin_bp.route("/payments/<int:payment_id>/reject")
+@admin_bp.route("/payments/<int:payment_id>/reject", methods=["POST"])
 @admin_required
 def reject_payment(payment_id):
     payment = PaymentRequest.query.get_or_404(payment_id)
@@ -158,7 +159,7 @@ def admin_ticket_detail(ticket_id):
         form.sanitize()
         TicketService.reply(
             ticket=ticket,
-            sender_id=1,
+            sender_id=current_user.id,
             body=form.body.data,
             is_admin=True
         )
@@ -170,7 +171,7 @@ def admin_ticket_detail(ticket_id):
                            ticket=ticket, messages=messages, form=form)
 
 
-@admin_bp.route("/tickets/<int:ticket_id>/close")
+@admin_bp.route("/tickets/<int:ticket_id>/close", methods=["POST"])
 @admin_required
 def close_ticket(ticket_id):
     ticket = Ticket.query.get_or_404(ticket_id)
@@ -185,18 +186,24 @@ def settings():
     form = AdminSettingsForm()
 
     if request.method == "GET":
-        form.coins_per_join.data = current_app.config["COINS_PER_JOIN"]
-        form.coins_per_order_member.data = current_app.config["COINS_PER_ORDER_MEMBER"]
-        form.coin_price_toman.data = current_app.config["COIN_PRICE_TOMAN"]
-        form.card_number.data = current_app.config["CARD_NUMBER"]
-        form.card_holder.data = current_app.config["CARD_HOLDER"]
+        form.coins_per_join.data = Setting.get_int("COINS_PER_JOIN", current_app.config["COINS_PER_JOIN"])
+        form.coins_per_order_member.data = Setting.get_int("COINS_PER_ORDER_MEMBER", current_app.config["COINS_PER_ORDER_MEMBER"])
+        form.coin_price_toman.data = Setting.get_int("COIN_PRICE_TOMAN", current_app.config["COIN_PRICE_TOMAN"])
+        form.card_number.data = Setting.get("CARD_NUMBER", current_app.config["CARD_NUMBER"])
+        form.card_holder.data = Setting.get("CARD_HOLDER", current_app.config["CARD_HOLDER"])
 
     if form.validate_on_submit():
-        current_app.config["COINS_PER_JOIN"] = form.coins_per_join.data
-        current_app.config["COINS_PER_ORDER_MEMBER"] = form.coins_per_order_member.data
-        current_app.config["COIN_PRICE_TOMAN"] = form.coin_price_toman.data
-        current_app.config["CARD_NUMBER"] = form.card_number.data
-        current_app.config["CARD_HOLDER"] = form.card_holder.data
+        # تنظیمات هم در DB ماندگار می‌شود و هم در config جاری اعمال می‌شود.
+        updates = {
+            "COINS_PER_JOIN": form.coins_per_join.data,
+            "COINS_PER_ORDER_MEMBER": form.coins_per_order_member.data,
+            "COIN_PRICE_TOMAN": form.coin_price_toman.data,
+            "CARD_NUMBER": form.card_number.data,
+            "CARD_HOLDER": form.card_holder.data,
+        }
+        for key, value in updates.items():
+            Setting.set(key, value)
+            current_app.config[key] = value
         flash("تنظیمات ذخیره شد.", "success")
         return redirect(url_for("admin.settings"))
 

@@ -27,15 +27,17 @@
     </div>
 
     <div class="task-card-footer">
-        <a href="{{ url_for('tasks.do_task', order_id=order.id) }}"
-           class="btn btn-primary btn-block"
-           onclick="return confirm('انجام بدم؟')">
-            {% if order.platform == 'rubino' %}
-                ➕ فالو کن
-            {% else %}
-                ✅ عضو شو
-            {% endif %}
-            و {{ order.coins_per_join }} سکه بگیر
-        </a>
+        <form method="POST" action="{{ url_for('tasks.do_task', order_id=order.id) }}"
+              class="task-do-form" onsubmit="return confirm('انجام بدم؟')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-primary btn-block">
+                {% if order.platform == 'rubino' %}
+                    ➕ فالو کن
+                {% else %}
+                    ✅ عضو شو
+                {% endif %}
+                و {{ order.coins_per_join }} سکه بگیر
+            </button>
+        </form>
     </div>
 </div>
