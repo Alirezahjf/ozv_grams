@@ -2,23 +2,38 @@
 {% block title %}ورود{% endblock %}
 
 {% block content %}
-<div class="form-container">
-    <h2>ورود</h2>
-    <form method="POST">
-        {{ form.hidden_tag() }}
+<div class="auth-split">
+    <section class="auth-showcase">
+        <img class="hero-logo" src="{{ url_for('static', filename='img/app-icon.png') }}" alt="RBR" style="width:72px;height:72px;">
+        <h1>به RBR خوش آمدید</h1>
+        <p>داشبورد دسکتاپ برای مدیریت سکه، تسک و سفارش عضو در چهار پیام‌رسان.</p>
+        <ul>
+            <li>📨 اتصال امن اکانت بله</li>
+            <li>📱 روبیکا و روبینو با یک ورود</li>
+            <li>✈️ عضویت خودکار در تلگرام</li>
+            <li>🪙 اقتصاد شفاف سکه و دفتر کل</li>
+        </ul>
+    </section>
 
-        <div class="form-group">
-            {{ form.username.label }}
-            {{ form.username(class="form-control", placeholder="نام کاربری") }}
-        </div>
+    <div class="form-container">
+        <h2>ورود به حساب</h2>
+        <p class="info-text">نام کاربری و رمز عبور خود را وارد کنید.</p>
+        <form method="POST">
+            {{ form.hidden_tag() }}
 
-        <div class="form-group">
-            {{ form.password.label }}
-            {{ form.password(class="form-control", placeholder="رمز عبور") }}
-        </div>
+            <div class="form-group">
+                {{ form.username.label }}
+                {{ form.username(class="form-control", placeholder="نام کاربری", autocomplete="username", autofocus=true) }}
+            </div>
 
-        <button type="submit" class="btn btn-primary">ورود</button>
-    </form>
-    <p class="form-footer">حساب ندارید؟ <a href="{{ url_for('auth_routes.register') }}">ثبت‌نام</a></p>
+            <div class="form-group">
+                {{ form.password.label }}
+                {{ form.password(class="form-control", placeholder="رمز عبور", autocomplete="current-password") }}
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">ورود</button>
+        </form>
+        <p class="form-footer">حساب ندارید؟ <a href="{{ url_for('auth_routes.register') }}">ثبت‌نام</a></p>
+    </div>
 </div>
 {% endblock %}

@@ -2,37 +2,51 @@
 {% block title %}ثبت‌نام{% endblock %}
 
 {% block content %}
-<div class="form-container">
-    <h2>ثبت‌نام</h2>
-    <form method="POST">
-        {{ form.hidden_tag() }}
+<div class="auth-split">
+    <section class="auth-showcase">
+        <img class="hero-logo" src="{{ url_for('static', filename='img/app-icon.png') }}" alt="RBR" style="width:72px;height:72px;">
+        <h1>حساب رایگان بسازید</h1>
+        <p>با اتصال هر پیام‌رسان ۱۰۰ سکه هدیه می‌گیرید و می‌توانید همان روز سفارش ثبت کنید.</p>
+        <ul>
+            <li>✅ تسک دستی یا خودکار</li>
+            <li>📦 سفارش عضو برای گروه و کانال</li>
+            <li>🎫 پشتیبانی با سیستم تیکت</li>
+            <li>🌙 پوسته روشن و تاریک</li>
+        </ul>
+    </section>
 
-        <div class="form-group">
-            {{ form.username.label }}
-            {{ form.username(class="form-control", placeholder="نام کاربری") }}
-            {% for error in form.username.errors %}
-                <span class="error">{{ error }}</span>
-            {% endfor %}
-        </div>
+    <div class="form-container">
+        <h2>ثبت‌نام</h2>
+        <form method="POST">
+            {{ form.hidden_tag() }}
 
-        <div class="form-group">
-            {{ form.password.label }}
-            {{ form.password(class="form-control", placeholder="رمز عبور") }}
-            {% for error in form.password.errors %}
-                <span class="error">{{ error }}</span>
-            {% endfor %}
-        </div>
+            <div class="form-group">
+                {{ form.username.label }}
+                {{ form.username(class="form-control", placeholder="نام کاربری", autocomplete="username", autofocus=true) }}
+                {% for error in form.username.errors %}
+                    <span class="error">{{ error }}</span>
+                {% endfor %}
+            </div>
 
-        <div class="form-group">
-            {{ form.confirm_password.label }}
-            {{ form.confirm_password(class="form-control", placeholder="تکرار رمز عبور") }}
-            {% for error in form.confirm_password.errors %}
-                <span class="error">{{ error }}</span>
-            {% endfor %}
-        </div>
+            <div class="form-group">
+                {{ form.password.label }}
+                {{ form.password(class="form-control", placeholder="حداقل ۸ کاراکتر", autocomplete="new-password") }}
+                {% for error in form.password.errors %}
+                    <span class="error">{{ error }}</span>
+                {% endfor %}
+            </div>
 
-        <button type="submit" class="btn btn-primary">ثبت‌نام</button>
-    </form>
-    <p class="form-footer">قبلاً ثبت‌نام کرده‌اید؟ <a href="{{ url_for('auth_routes.login') }}">ورود</a></p>
+            <div class="form-group">
+                {{ form.confirm_password.label }}
+                {{ form.confirm_password(class="form-control", placeholder="تکرار رمز عبور", autocomplete="new-password") }}
+                {% for error in form.confirm_password.errors %}
+                    <span class="error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">ساخت حساب</button>
+        </form>
+        <p class="form-footer">قبلاً ثبت‌نام کرده‌اید؟ <a href="{{ url_for('auth_routes.login') }}">ورود</a></p>
+    </div>
 </div>
 {% endblock %}

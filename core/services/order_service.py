@@ -1,4 +1,5 @@
 from flask import current_app
+from sqlalchemy import update
 
 from core import db
 from core.models import Order, User
@@ -59,10 +60,21 @@ class OrderService:
 
     @staticmethod
     def complete_one(order: Order):
-        order.done_members += 1
+        result = db.session.execute(
+            update(Order)
+            .where(Order.id == order.id)
+            .where(Order.done_members < Order.total_members)
+            .values(done_members=Order.done_members + 1)
+        )
+        if result.rowcount == 0:
+            db.session.commit()
+            return False
+
+        db.session.refresh(order)
         if order.done_members >= order.total_members:
             order.status = "completed"
         db.session.commit()
+        return True
 
     @staticmethod
     def get_active_orders(platform: str = None, exclude_user_id: int = None):

@@ -2,8 +2,8 @@
 {% block title %}سفارش جدید{% endblock %}
 
 {% block content %}
-<div class="form-container">
-    <h2>📦 ثبت سفارش جدید</h2>
+<div class="form-container form-wide">
+    <h2>ثبت سفارش جدید</h2>
     <p>موجودی شما: 🪙 {{ current_user.coins }}</p>
     <p class="info-text">هزینه: هر {{ 'فالوور' if selected_platform == 'rubino' else 'عضو' }} = {{ cost_per_member }} سکه</p>
 
@@ -92,6 +92,14 @@
             <li>توضیحات پروفایل خودکار از روبینو دریافت می‌شود</li>
         </ul>
     </div>
+    <div id="guide-telegram" class="platform-guide" style="display:none;">
+        <h4>✈️ راهنمای تلگرام</h4>
+        <ul>
+            <li>یوزرنیم عمومی: <code dir="ltr">@username</code></li>
+            <li>لینک کانال/گروه: <code dir="ltr">https://t.me/username</code></li>
+            <li>لینک دعوت خصوصی: <code dir="ltr">https://t.me/+xxxx</code> یا <code dir="ltr">joinchat/...</code></li>
+        </ul>
+    </div>
 </div>
 
 <script>
@@ -108,6 +116,7 @@
     const guideBale = document.getElementById('guide-bale');
     const guideRubika = document.getElementById('guide-rubika');
     const guideRubino = document.getElementById('guide-rubino');
+    const guideTelegram = document.getElementById('guide-telegram');
 
     function updateForm() {
         const platform = platformSelect.value;
@@ -148,6 +157,7 @@
         guideBale.style.display = platform === 'bale' ? 'block' : 'none';
         guideRubika.style.display = platform === 'rubika' ? 'block' : 'none';
         guideRubino.style.display = platform === 'rubino' ? 'block' : 'none';
+        if (guideTelegram) guideTelegram.style.display = platform === 'telegram' ? 'block' : 'none';
     }
 
     // محاسبه هزینه

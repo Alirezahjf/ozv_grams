@@ -1,28 +1,64 @@
 {% extends "base.html" %}
+{% from "macros/platform.html" import icon, label %}
 {% block title %}سفارشات من{% endblock %}
 
 {% block content %}
-<h2>سفارشات من</h2>
-<a href="{{ url_for('orders.new_order') }}" class="btn btn-success">سفارش جدید</a>
+<div class="table-toolbar">
+    <div>
+        <h2>سفارشات من</h2>
+        <p class="page-kicker">پیگیری پیشرفت عضوگیری در همه پلتفرم‌ها</p>
+    </div>
+    <a href="{{ url_for('orders.new_order') }}" class="btn btn-success">سفارش جدید</a>
+</div>
 
+{% if orders %}
+<div class="table-wrapper">
 <table class="table">
-    <tr><th>#</th><th>پلتفرم</th><th>لینک</th><th>پیشرفت</th><th>وضعیت</th><th>عملیات</th></tr>
+    <tr>
+        <th>#</th>
+        <th>پلتفرم</th>
+        <th>عنوان / لینک</th>
+        <th>پیشرفت</th>
+        <th>وضعیت</th>
+        <th>عملیات</th>
+    </tr>
     {% for order in orders %}
         <tr>
             <td>{{ order.id }}</td>
-            <td>{{ order.platform }}</td>
-            <td dir="ltr">{{ order.target_link[:30] }}...</td>
-            <td>{{ order.done_members }}/{{ order.total_members }}</td>
+            <td>{{ icon(order.platform) }} {{ label(order.platform) }}</td>
             <td>
-                {% if order.status == 'active' %}فعال 🟢
-                {% elif order.status == 'paused' %}متوقف 🟡
-                {% elif order.status == 'completed' %}تکمیل ✅
-                {% else %}لغو ❌{% endif %}
+                <strong>{{ order.target_title or '—' }}</strong>
+                <div class="info-text" dir="ltr">{{ order.target_link[:42] }}{% if order.target_link|length > 42 %}…{% endif %}</div>
+            </td>
+            <td style="min-width:140px;">
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: {{ order.progress_percent }}%"></div>
+                </div>
+                <div class="progress-meta">
+                    <span>{{ order.done_members }}/{{ order.total_members }}</span>
+                    <span>{{ order.progress_percent }}٪</span>
+                </div>
             </td>
             <td>
-                <a href="{{ url_for('orders.order_detail', order_id=order.id) }}">جزئیات</a>
+                <span class="status-chip {{ order.status }}">
+                    {% if order.status == 'active' %}فعال
+                    {% elif order.status == 'paused' %}متوقف
+                    {% elif order.status == 'completed' %}تکمیل
+                    {% else %}لغو{% endif %}
+                </span>
+            </td>
+            <td>
+                <a href="{{ url_for('orders.order_detail', order_id=order.id) }}" class="btn btn-sm btn-outline">جزئیات</a>
             </td>
         </tr>
     {% endfor %}
 </table>
+</div>
+{% else %}
+<div class="empty-state panel">
+    <div class="empty-icon">📦</div>
+    <p>هنوز سفارشی ثبت نکرده‌اید</p>
+    <a href="{{ url_for('orders.new_order') }}" class="btn btn-primary">اولین سفارش را بسازید</a>
+</div>
+{% endif %}
 {% endblock %}

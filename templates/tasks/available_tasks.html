@@ -65,9 +65,11 @@
                 <div class="alert alert-warning">
                     ابتدا اکانت {{ info.display_name }} را متصل کنید.
                     {% if name == 'bale' %}
-                        <a href="{{ url_for('auth_routes.bale_login') }}">اتصال</a>
+                        <a href="{{ url_for('auth_routes.bale_login') }}">اتصال بله</a>
+                    {% elif name == 'telegram' %}
+                        <a href="{{ url_for('auth_routes.telegram_login') }}">اتصال تلگرام</a>
                     {% else %}
-                        <a href="{{ url_for('auth_routes.rubika_login') }}">اتصال</a>
+                        <a href="{{ url_for('auth_routes.rubika_login') }}">اتصال روبیکا</a>
                     {% endif %}
                 </div>
             {% elif info.tasks %}
@@ -181,33 +183,42 @@ function refreshTasks() {
 
                 let html = '';
                 for (const task of info.tasks) {
-                    const icon = name === 'rubino' ? '📸' : (name === 'telegram' ? '✈️' : '📢');
+                    const icon = name === 'rubino' ? '📸' : (name === 'telegram' ? '✈️' : (name === 'bale' ? '📨' : '📢'));
                     const actionText = name === 'rubino' ? 'فالو کن' : 'عضو شو';
                     const actionIcon = name === 'rubino' ? '➕' : '✅';
+                    const title = escapeHtml(task.title);
+                    const description = escapeHtml(task.description);
+                    const link = escapeHtml(task.link);
+                    const coins = Number(task.coins) || 0;
+                    const done = Number(task.done) || 0;
+                    const total = Number(task.total) || 0;
+                    const remaining = Number(task.remaining) || 0;
+                    const percent = Math.max(0, Math.min(100, Number(task.percent) || 0));
+                    const id = Number(task.id);
 
                     html += `
                     <div class="task-card">
                         <div class="task-card-header">
-                            <h4>${icon} ${task.title}</h4>
-                            <span class="task-reward">🪙 ${task.coins}</span>
+                            <h4>${icon} ${title}</h4>
+                            <span class="task-reward">🪙 ${coins}</span>
                         </div>
                         <div class="task-card-body">
-                            ${task.description ? '<p class="task-desc">' + task.description + '</p>' : ''}
-                            <p class="task-link" dir="ltr">${task.link}</p>
+                            ${description ? '<p class="task-desc">' + description + '</p>' : ''}
+                            <p class="task-link" dir="ltr">${link}</p>
                             <div class="task-progress">
-                                <div class="progress-fill" style="width: ${task.percent}%"></div>
+                                <div class="progress-fill" style="width: ${percent}%"></div>
                             </div>
                             <div class="task-meta">
-                                <span>${task.done}/${task.total} ${name === 'rubino' ? 'فالوور' : 'عضو'}</span>
-                                <span>${task.remaining} باقیمانده</span>
+                                <span>${done}/${total} ${name === 'rubino' ? 'فالوور' : 'عضو'}</span>
+                                <span>${remaining} باقیمانده</span>
                             </div>
                         </div>
                         <div class="task-card-footer">
-                            <form method="POST" action="${DO_TASK_BASE}/${task.id}"
+                            <form method="POST" action="${DO_TASK_BASE}/${id}"
                                   class="task-do-form" onsubmit="return confirm('انجام بدم؟')">
                                 <input type="hidden" name="csrf_token" value="${CSRF_TOKEN}">
                                 <button type="submit" class="btn btn-primary btn-block">
-                                    ${actionIcon} ${actionText} و ${task.coins} سکه بگیر
+                                    ${actionIcon} ${actionText} و ${coins} سکه بگیر
                                 </button>
                             </form>
                         </div>

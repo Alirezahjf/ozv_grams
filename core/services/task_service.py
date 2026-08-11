@@ -36,6 +36,12 @@ class TaskService:
     def assign_task(user: User, order: Order) -> TaskLog:
         existing = TaskLog.query.filter_by(user_id=user.id, order_id=order.id).first()
         if existing:
+            if existing.status == "failed":
+                existing.status = "pending"
+                existing.coins_earned = 0
+                existing.completed_at = None
+                db.session.commit()
+                return existing
             raise ValueError("این تسک قبلاً به شما اختصاص داده شده.")
 
         task = TaskLog(

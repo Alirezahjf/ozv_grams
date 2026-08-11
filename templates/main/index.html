@@ -3,8 +3,16 @@
 
 {% block content %}
 <div class="hero">
-    <h1>پلتفرم عضوگیری</h1>
-    <p>عضو گروه و کانال خود را افزایش دهید</p>
+    <img class="hero-logo" src="{{ url_for('static', filename='img/app-icon.png') }}" alt="RBR">
+    <h1>RBR عضوگیری هوشمند</h1>
+    <p class="hero-lead">برای بله، روبیکا، روبینو و تلگرام سکه بگیرید، تسک انجام دهید و برای مجموعهٔ خود عضو واقعی جذب کنید.</p>
+
+    <div class="platform-pills">
+        <span class="pill">📨 بله</span>
+        <span class="pill">📱 روبیکا</span>
+        <span class="pill">📸 روبینو</span>
+        <span class="pill">✈️ تلگرام</span>
+    </div>
 
     {% if current_user.is_authenticated %}
         <div class="stats-grid">
@@ -24,11 +32,12 @@
         <div class="action-buttons">
             <a href="{{ url_for('tasks.available_tasks') }}" class="btn btn-primary">انجام تسک و کسب سکه</a>
             <a href="{{ url_for('orders.new_order') }}" class="btn btn-success">ثبت سفارش جدید</a>
+            <a href="{{ url_for('dashboard.index') }}" class="btn btn-outline">رفتن به داشبورد</a>
         </div>
     {% else %}
         <div class="action-buttons">
-            <a href="{{ url_for('auth_routes.register') }}" class="btn btn-primary">ثبت‌نام</a>
-            <a href="{{ url_for('auth_routes.login') }}" class="btn btn-secondary">ورود</a>
+            <a href="{{ url_for('auth_routes.register') }}" class="btn btn-primary btn-lg">شروع رایگان</a>
+            <a href="{{ url_for('auth_routes.login') }}" class="btn btn-secondary btn-lg">ورود</a>
         </div>
 
         <div class="how-it-works">
@@ -37,17 +46,17 @@
                 <div class="step">
                     <span class="step-number">۱</span>
                     <h4>ثبت‌نام و اتصال اکانت</h4>
-                    <p>ثبت‌نام کنید و اکانت پیام‌رسان خود را متصل کنید</p>
+                    <p>حساب بسازید و پیام‌رسان‌های خود را با یک کد تایید متصل کنید.</p>
                 </div>
                 <div class="step">
                     <span class="step-number">۲</span>
                     <h4>انجام تسک</h4>
-                    <p>با عضو شدن در گروه‌ها و کانال‌ها سکه کسب کنید</p>
+                    <p>با عضویت یا فالو کردن مجموعه‌های دیگران سکه بگیرید.</p>
                 </div>
                 <div class="step">
                     <span class="step-number">۳</span>
                     <h4>ثبت سفارش</h4>
-                    <p>با سکه‌ها برای گروه/کانال خود عضو بگیرید</p>
+                    <p>با همان سکه‌ها برای گروه، کانال یا پیج خود عضو بگیرید.</p>
                 </div>
             </div>
         </div>

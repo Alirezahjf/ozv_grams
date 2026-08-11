@@ -1,20 +1,31 @@
 {% extends "base.html" %}
+{% from "macros/platform.html" import icon, label %}
 {% block title %}سفارش #{{ order.id }}{% endblock %}
 
 {% block content %}
-<h2>سفارش #{{ order.id }}</h2>
+<div class="page-header">
+    <div>
+        <h2>سفارش #{{ order.id }}</h2>
+        <p class="page-kicker">{{ icon(order.platform) }} {{ label(order.platform) }}</p>
+    </div>
+    <a href="{{ url_for('orders.my_orders') }}" class="btn btn-outline btn-sm">بازگشت به لیست</a>
+</div>
 
 <div class="order-info">
-    <p><strong>پلتفرم:</strong> {{ order.platform }}</p>
+    <p><strong>پلتفرم:</strong> {{ icon(order.platform) }} {{ label(order.platform) }}</p>
+    <p><strong>عنوان:</strong> {{ order.target_title or '—' }}</p>
     <p><strong>لینک:</strong> <span dir="ltr">{{ order.target_link }}</span></p>
-    <p><strong>پیشرفت:</strong> {{ order.done_members }} / {{ order.total_members }}</p>
     <p><strong>هزینه:</strong> 🪙 {{ order.coin_cost }}</p>
-    <p><strong>وضعیت:</strong> {{ order.status }}</p>
+    <p><strong>وضعیت:</strong> <span class="status-chip {{ order.status }}">{{ order.status }}</span></p>
     <p><strong>تاریخ ایجاد:</strong> {{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
 
+    {% set percent = order.progress_percent %}
     <div class="progress-bar">
-        {% set percent = (order.done_members / order.total_members * 100) | int if order.total_members > 0 else 0 %}
-        <div class="progress-fill" style="width: {{ percent }}%">{{ percent }}%</div>
+        <div class="progress-fill" style="width: {{ percent }}%"></div>
+    </div>
+    <div class="progress-meta">
+        <span>{{ order.done_members }} از {{ order.total_members }} انجام شده</span>
+        <span>{{ percent }}٪</span>
     </div>
 </div>
 
@@ -27,7 +38,7 @@
     <form method="POST" action="{{ url_for('orders.cancel_order', order_id=order.id) }}"
           class="inline-form" onsubmit="return confirm('آیا مطمئنید؟ سکه‌های باقیمانده برگشت داده می‌شود.')">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit" class="btn btn-danger">لغو</button>
+        <button type="submit" class="btn btn-danger">لغو و بازگشت سکه</button>
     </form>
 {% elif order.status == 'paused' %}
     <form method="POST" action="{{ url_for('orders.resume_order', order_id=order.id) }}" class="inline-form">
@@ -37,7 +48,7 @@
     <form method="POST" action="{{ url_for('orders.cancel_order', order_id=order.id) }}"
           class="inline-form" onsubmit="return confirm('آیا مطمئنید؟ سکه‌های باقیمانده برگشت داده می‌شود.')">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit" class="btn btn-danger">لغو</button>
+        <button type="submit" class="btn btn-danger">لغو و بازگشت سکه</button>
     </form>
 {% endif %}
 </div>

@@ -2,9 +2,16 @@
 {% block title %}تاریخچه سکه‌ها{% endblock %}
 
 {% block content %}
-<h2>تاریخچه سکه‌ها</h2>
-<p>موجودی فعلی: <strong>🪙 {{ current_user.coins }}</strong></p>
+<div class="table-toolbar">
+    <div>
+        <h2>تاریخچه سکه‌ها</h2>
+        <p class="page-kicker">موجودی فعلی: <strong>🪙 {{ current_user.coins }}</strong></p>
+    </div>
+    <a href="{{ url_for('dashboard.buy_coins') }}" class="btn btn-outline btn-sm">خرید سکه</a>
+</div>
 
+{% if transactions %}
+<div class="table-wrapper">
 <table class="table">
     <tr><th>تاریخ</th><th>مقدار</th><th>موجودی بعد</th><th>دلیل</th></tr>
     {% for tx in transactions %}
@@ -16,4 +23,11 @@
         </tr>
     {% endfor %}
 </table>
+</div>
+{% else %}
+<div class="empty-state panel">
+    <div class="empty-icon">💰</div>
+    <p>هنوز تراکنشی ثبت نشده است</p>
+</div>
+{% endif %}
 {% endblock %}

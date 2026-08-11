@@ -89,61 +89,28 @@ class AutoTaskService:
             available_orders = q.order_by(Order.created_at.asc()).limit(3).all()
 
             for order in available_orders:
-                # چک دوباره
-                existing = TaskLog.query.filter_by(
-                    user_id=user.id, order_id=order.id
-                ).first()
-                if existing:
+                try:
+                    task = TaskService.assign_task(user, order)
+                except ValueError:
                     continue
 
-                # ساخت تسک
-                task = TaskLog(
-                    user_id=user.id,
-                    order_id=order.id,
-                    platform=order.platform,
-                    status="pending"
-                )
-                db.session.add(task)
-                db.session.commit()
-
-                # اجرا
                 try:
                     session_data = json.loads(account.session_data)
                     result = AutoTaskService._do_join(platform, session_data, order.target_link)
 
                     if result.get("success"):
-                        coins = order.coins_per_join
-                        task.status = "success"
-                        task.coins_earned = coins
-                        task.completed_at = datetime.now(timezone.utc)
-
-                        user.coins += coins
-                        from core.models import CoinTransaction
-                        tx = CoinTransaction(
-                            user_id=user.id,
-                            amount=coins,
-                            balance_after=user.coins,
-                            reason="auto_task_reward",
-                            reference_id=task.id
-                        )
-                        db.session.add(tx)
-
-                        order.done_members += 1
-                        if order.done_members >= order.total_members:
-                            order.status = "completed"
-
-                        done += 1
+                        if TaskService.complete_task(task):
+                            done += 1
+                        else:
+                            errors += 1
                     else:
-                        task.status = "failed"
+                        TaskService.fail_task(task)
                         errors += 1
 
-                    db.session.commit()
-
                 except Exception as e:
-                    task.status = "failed"
-                    db.session.commit()
+                    TaskService.fail_task(task)
                     errors += 1
-                    log.error(f"AutoTask error user={user.id}: {e}")
+                    log.error("AutoTask error user=%s: %s", user.id, e)
 
                 # تاخیر بین تسک‌ها
                 time.sleep(2)

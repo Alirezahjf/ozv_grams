@@ -18,7 +18,7 @@ class RegisterForm(SanitizedMixin, FlaskForm):
     ])
     password = PasswordField("رمز عبور", validators=[
         DataRequired("رمز عبور الزامی است."),
-        Length(min=6, max=128, message="رمز عبور باید حداقل ۶ کاراکتر باشد.")
+        Length(min=8, max=128, message="رمز عبور باید حداقل ۸ کاراکتر باشد.")
     ])
     confirm_password = PasswordField("تکرار رمز عبور", validators=[
         DataRequired("تکرار رمز عبور الزامی است."),

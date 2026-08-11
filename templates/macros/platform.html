@@ -1,0 +1,24 @@
+{% macro icon(name) -%}
+{%- if name == 'bale' -%}📨
+{%- elif name == 'rubika' -%}📱
+{%- elif name == 'rubino' -%}📸
+{%- elif name == 'telegram' -%}✈️
+{%- else -%}🔗
+{%- endif -%}
+{%- endmacro %}
+
+{% macro label(name) -%}
+{%- if name == 'bale' -%}بله
+{%- elif name == 'rubika' -%}روبیکا
+{%- elif name == 'rubino' -%}روبینو
+{%- elif name == 'telegram' -%}تلگرام
+{%- else -%}{{ name }}
+{%- endif -%}
+{%- endmacro %}
+
+{% macro connect_url(name) -%}
+{%- if name == 'bale' -%}{{ url_for('auth_routes.bale_login') }}
+{%- elif name == 'telegram' -%}{{ url_for('auth_routes.telegram_login') }}
+{%- else -%}{{ url_for('auth_routes.rubika_login') }}
+{%- endif -%}
+{%- endmacro %}

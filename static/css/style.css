@@ -40,8 +40,11 @@
     --info: #0095f6;
     --info-light: #e5f1fd;
 
-    --sidebar-width: 244px;
-    --sidebar-collapsed: 72px;
+    --gray-400: #a8a8a8;
+    --gray-500: #8e8e8e;
+
+    --sidebar-width: 268px;
+    --sidebar-collapsed: 80px;
     --topbar-height: 60px;
 
     --radius: 16px;
@@ -345,7 +348,7 @@ a:hover { color: var(--text-link); }
 .content {
     flex: 1;
     padding: 24px;
-    max-width: 935px;
+    max-width: 1120px;
     width: 100%;
     margin: 0 auto;
 }

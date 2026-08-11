@@ -2,9 +2,13 @@
 {% block title %}تاریخچه پرداخت‌ها{% endblock %}
 
 {% block content %}
-<h2>درخواست‌های خرید سکه</h2>
-<a href="{{ url_for('dashboard.buy_coins') }}" class="btn btn-success">خرید سکه جدید</a>
+<div class="table-toolbar">
+    <h2>درخواست‌های خرید سکه</h2>
+    <a href="{{ url_for('dashboard.buy_coins') }}" class="btn btn-success">خرید سکه جدید</a>
+</div>
 
+{% if payments %}
+<div class="table-wrapper">
 <table class="table">
     <tr><th>#</th><th>تعداد سکه</th><th>مبلغ (تومان)</th><th>کد پیگیری</th><th>وضعیت</th><th>تاریخ</th></tr>
     {% for p in payments %}
@@ -18,8 +22,11 @@
         </tr>
     {% endfor %}
 </table>
-
-{% if not payments %}
-    <p>هنوز درخواستی ثبت نشده.</p>
+</div>
+{% else %}
+<div class="empty-state panel">
+    <div class="empty-icon">💳</div>
+    <p>هنوز درخواستی ثبت نشده</p>
+</div>
 {% endif %}
 {% endblock %}

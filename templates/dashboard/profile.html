@@ -1,24 +1,49 @@
 {% extends "base.html" %}
+{% from "macros/platform.html" import icon, label %}
 {% block title %}پروفایل{% endblock %}
 
 {% block content %}
-<h2>پروفایل</h2>
+<div class="page-header">
+    <div>
+        <h2>پروفایل</h2>
+        <p class="page-kicker">اطلاعات حساب و نشست‌های پیام‌رسان</p>
+    </div>
+</div>
 
 <div class="profile-info">
     <p><strong>نام کاربری:</strong> {{ current_user.username }}</p>
     <p><strong>سکه:</strong> 🪙 {{ current_user.coins }}</p>
     <p><strong>تاریخ ثبت‌نام:</strong> {{ current_user.created_at.strftime('%Y-%m-%d') }}</p>
+    {% if current_user.last_login %}
+    <p><strong>آخرین ورود:</strong> {{ current_user.last_login.strftime('%Y-%m-%d %H:%M') }}</p>
+    {% endif %}
 </div>
 
-<h3>اکانت‌های متصل</h3>
-{% for acc in accounts %}
-    <div class="account-card">
-        <strong>{{ acc.platform }}</strong> - {{ acc.phone_number }}
-        <span class="{{ 'active' if acc.is_active else 'inactive' }}">
-            {{ "فعال" if acc.is_active else "غیرفعال" }}
-        </span>
+<h3 style="margin: 20px 0 10px; font-size: 16px;">اکانت‌های متصل</h3>
+{% if accounts %}
+    <div class="panel">
+    {% for acc in accounts %}
+        <div class="account-card">
+            <div>
+                <strong>{{ icon(acc.platform) }} {{ label(acc.platform) }}</strong>
+                <span class="info-text" dir="ltr">{{ acc.phone_number }}</span>
+            </div>
+            <span class="{{ 'active-badge' if acc.is_active else 'inactive-badge' }}">
+                {{ "فعال" if acc.is_active else "غیرفعال" }}
+            </span>
+        </div>
+    {% endfor %}
     </div>
-{% endfor %}
+{% else %}
+    <div class="empty-state panel">
+        <div class="empty-icon">🔗</div>
+        <p>اکانتی متصل نیست</p>
+    </div>
+{% endif %}
 
-<a href="{{ url_for('auth_routes.bale_login') }}" class="btn btn-secondary">اتصال اکانت جدید</a>
+<div class="action-buttons">
+    <a href="{{ url_for('auth_routes.bale_login') }}" class="btn btn-outline">اتصال بله</a>
+    <a href="{{ url_for('auth_routes.rubika_login') }}" class="btn btn-outline">اتصال روبیکا</a>
+    <a href="{{ url_for('auth_routes.telegram_login') }}" class="btn btn-outline">اتصال تلگرام</a>
+</div>
 {% endblock %}
